@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Biochemistry Assessment: Metabolic Pathways & Clinical Applications</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        'bio-dark': '#0f172a',
+                        'bio-card': '#1e293b',
+                        'bio-accent': '#38bdf8',
+                        'bio-success': '#10b981',
+                        'bio-danger': '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .option-card {
+            transition: all 0.3s ease;
+        }
+        .option-card:hover {
+            transform: translateX(5px);
+            border-color: #38bdf8;
+        }
+        .option-card.selected {
+            background-color: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation / Header -->
+    <nav class="fixed w-full z-50 glass-panel border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-dna text-bio-accent text-2xl animate-pulse"></i>
+                    <span class="font-bold text-xl tracking-tight text-white">BioChem<span class="text-bio-accent">HOTS</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <div class="text-sm text-slate-400">Student: <span class="text-white font-semibold">Guest User</span></div>
+                    <div class="text-sm text-slate-400">Time Remaining: <span id="timer" class="text-bio-accent font-mono font-bold">60:00</span></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
+        
+        <!-- Intro / Start Screen -->
+        <div id="start-screen" class="text-center py-20 fade-in">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 font-serif">Metabolic Pathways & Clinical Applications</h1>
+            <p class="text-xl text-slate-400 mb-10 max-w-2xl mx-auto">
+                A comprehensive High-Order Thinking Skills (HOTS) examination covering Glycolysis, Krebs Cycle, Enzyme Regulation, and Real-World Physiology.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 text-left">
+                <div class="glass-panel p-6 rounded-xl">
+                    <div class="text-bio-accent text-2xl mb-2"><i class="fa-solid fa-brain"></i></div>
+                    <h3 class="font-bold text-lg mb-2">HOTS Focused</h3>
+                    <p class="text-sm text-slate-400">Analyze clinical scenarios and metabolic disorders rather than just memorizing facts.</p>
+                </div>
+                <div class="glass-panel p-6 rounded-xl">
+                    <div class="text-bio-accent text-2xl mb-2"><i class="fa-solid fa-user-doctor"></i></div>
+                    <h3 class="font-bold text-lg mb-2">Clinical Context</h3>
+                    <p class="text-sm text-slate-400">Questions relate to diabetes, exercise physiology, and genetic enzyme deficiencies.</p>
+                </div>
+                <div class="glass-panel p-6 rounded-xl">
+                    <div class="text-bio-accent text-2xl mb-2"><i class="fa-solid fa-list-check"></i></div>
+                    <h3 class="font-bold text-lg mb-2">60 Items</h3>
+                    <p class="text-sm text-slate-400">Mixed format including Multiple Choice, Identification, and Case Studies.</p>
+                </div>
+            </div>
+
+            <button onclick="startExam()" class="bg-bio-accent hover:bg-sky-400 text-slate-900 font-bold py-4 px-10 rounded-full text-lg transition transform hover:scale-105 shadow-lg shadow-sky-500/30">
+                Start Examination
+            </button>
+        </div>
+
+        <!-- Exam Interface (Hidden initially) -->
+        <div id="exam-interface" class="hidden">
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between text-sm font-semibold mb-2">
+                    <span class="text-slate-400">Progress</span>
+                    <span class="text-bio-accent"><span id="current-q-num">1</span> / 60</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-bio-accent h-2.5 rounded-full transition-all duration-500" style="width: 1%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-panel rounded-2xl p-6 md:p-10 shadow-2xl relative overflow-hidden">
+                <!-- Question Header -->
+                <div class="flex items-start justify-between mb-6 border-b border-slate-700 pb-4">
+                    <span id="q-type-badge" class="bg-slate-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide text-slate-300">Multiple Choice</span>
+                    <button onclick="flagQuestion()" class="text-slate-500 hover:text-yellow-400 transition" title="Flag for review">
+                        <i id="flag-icon" class="fa-regular fa-flag"></i>
+                    </button>
+                </div>
+
+                <!-- Question Content -->
+                <div id="question-container" class="mb-8">
+                    <!-- Dynamic Content Injected Here -->
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between items-center mt-8 pt-6 border-t border-slate-700">
+                    <button onclick="prevQuestion()" id="btn-prev" class="px-6 py-2 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Previous
+                    </button>
+                    
+                    <button onclick="nextQuestion()" id="btn-next" class="bg-bio-accent hover:bg-sky-400 text-slate-900 font-bold px-8 py-2 rounded-lg shadow-lg shadow-sky-900/20 transition transform active:scale-95">
+                        Next <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen (Hidden initially) -->
+        <div id="results-screen" class="hidden py-10 fade-in">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-white mb-2">Examination Completed</h2>
+                <p class="text-slate-400">Here is your performance analysis.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="glass-panel p-6 rounded-xl text-center border-t-4 border-bio-accent">
+                    <div class="text-4xl font-bold text-white mb-1" id="score-percentage">0%</div>
+                    <div class="text-sm text-slate-400 uppercase tracking-wider">Score</div>
+                </div>
+                <div class="glass-panel p-6 rounded-xl text-center border-t-4 border-bio-success">
+                    <div class="text-4xl font-bold text-white mb-1" id="score-correct">0</div>
+                    <div class="text-sm text-slate-400 uppercase tracking-wider">Correct</div>
+                </div>
+                <div class="glass-panel p-6 rounded-xl text-center border-t-4 border-bio-danger">
+                    <div class="text-4xl font-bold text-white mb-1" id="score-time">00:00</div>
+                    <div class="text-sm text-slate-400 uppercase tracking-wider">Time Taken</div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-xl p-6">
+                <h3 class="text-xl font-bold mb-4 border-b border-slate-700 pb-2">Review Answers</h3>
+                <div id="review-container" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    <!-- Review items injected here -->
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-lg transition">
+                    Retake Exam
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Data: 60 Questions (Mixed Format) ---
+        // Based on the PDF content: Glycolysis, Krebs, Enzymes, PPP, Gluconeogenesis
+        const questions = [
+            // --- Identification (Real World Application) ---
+            { type: 'identification', q: "The metabolic pathway that generates ATP in the absence of oxygen, crucial for sprinters and weightlifters.", answer: "Glycolysis", hint: "Occurs in the cytosol." },
+            { type: 'identification', q: "The specific molecule known as the 'molecular unit of currency' for energy transfer within cells.", answer: "ATP", hint: "Adenosine Triphosphate." },
+            { type: 'identification', q: "The organelle often referred to as the 'powerhouse of the cell' where the Krebs cycle occurs.", answer: "Mitochondria", hint: "Has a double membrane." },
+            { type: 'identification', q: "The storage form of glucose in humans, primarily found in the liver and muscle tissue.", answer: "Glycogen", hint: "A polysaccharide." },
+            { type: 'identification', q: "The process of synthesizing glucose from non-carbohydrate precursors like lactate during fasting.", answer: "Gluconeogenesis", hint: "Occurs mainly in the liver." },
+            { type: 'identification', q: "The rate-limiting enzyme of glycolysis that is inhibited by high levels of ATP and Citrate.", answer: "Phosphofructokinase", hint: "PFK-1." },
+            { type: 'identification', q: "The hypothesis suggesting that RNA was the first self-replicating molecule due to its catalytic properties.", answer: "RNA World Hypothesis", hint: "Ribozymes." },
+            { type: 'identification', q: "The high-energy electron carrier produced during glycolysis that feeds into the electron transport chain.", answer: "NADH", hint: "Oxidized form is NAD+." },
+            { type: 'identification', q: "The simple sugar that is the primary energy source for brain cells and the starting point of glycolysis.", answer: "Glucose", hint: "C6H12O6." },
+            { type: 'identification', q: "The type of cells that lack a nucleus and membrane-bound organelles, like bacteria.", answer: "Prokaryotic", hint: "Simple cells." },
+            
+            // --- Multiple Choice (HOTS / Real World) ---
+            { type: 'mcq', q: "A patient with Type 2 Diabetes has high blood glucose levels. Which enzyme's activity is likely decreased in the liver due to insulin resistance, impairing glucose uptake?", options: ["Hexokinase I", "Glucokinase (Hexokinase IV)", "Phosphofructokinase", "Pyruvate Kinase"], answer: 1, explanation: "Glucokinase (Hexokinase IV) in the liver has a high Km and is induced by insulin. In insulin resistance (Diabetes), its expression drops, reducing the liver's ability to trap glucose." },
+            { type: 'mcq', q: "During intense exercise, muscle cells become anaerobic. What is the fate of pyruvate to regenerate NAD+ and keep glycolysis running?", options: ["It enters the Krebs cycle", "It is converted to Acetyl-CoA", "It is reduced to Lactate", "It undergoes gluconeogenesis"], answer: 2, explanation: "Under anaerobic conditions, pyruvate is converted to lactate by lactate dehydrogenase to regenerate NAD+ so glycolysis can continue producing ATP." },
+            { type: 'mcq', q: "Which metabolic pathway is most active in red blood cells (which lack mitochondria) to produce ATP?", options: ["Krebs Cycle", "Electron Transport Chain", "Glycolysis", "Beta-Oxidation"], answer: 2, explanation: "RBCs have no mitochondria, so they rely solely on anaerobic glycolysis for their energy needs." },
+            { type: 'mcq', q: "High levels of Fructose-2,6-bisphosphate (F2,6BP) indicate which metabolic state?", options: ["Starvation (Fasting)", "High Energy (Fed State)", "Diabetic Ketoacidosis", "Low Blood Sugar"], answer: 1, explanation: "F2,6BP is a potent activator of PFK-1. It is high when blood glucose is high (fed state) to stimulate glycolysis and trap glucose in cells." },
+            { type: 'mcq', q: "A patient is suffering from lactic acidosis after a seizure. Which organ is primarily responsible for clearing this lactate and converting it back to glucose?", options: ["Muscle", "Brain", "Liver", "Kidney"], answer: 2, explanation: "The Cori Cycle involves the liver taking up lactate from the blood and converting it to glucose via gluconeogenesis." },
+            { type: 'mcq', q: "Which molecule acts as a 'futile cycle' inhibitor by simultaneously inhibiting Fructose-1,6-bisphosphatase and activating Phosphofructokinase-1?", options: ["Citrate", "Fructose-2,6-bisphosphate", "ATP", "Glucagon"], answer: 1, explanation: "F2,6BP is the key regulator preventing futile cycling by activating glycolysis (PFK-1) and inhibiting gluconeogenesis (F-1,6-BPase)." },
+            { type: 'mcq', q: "In the Pentose Phosphate Pathway (PPP), what is the primary role of the NADPH produced?", options: ["To generate ATP via oxidative phosphorylation", "To act as a reducing agent for biosynthesis and antioxidant defense", "To donate electrons to the ETC", "To convert pyruvate to lactate"], answer: 1, explanation: "NADPH is used for fatty acid synthesis and to keep glutathione reduced, protecting cells from oxidative damage." },
+            { type: 'mcq', q: "Which of the following is a product of the Krebs Cycle that directly inhibits Phosphofructokinase-1 (PFK-1), signaling high energy status?", options: ["Glucose-6-phosphate", "Citrate", "Acetyl-CoA", "Oxaloacetate"], answer: 1, explanation: "Citrate accumulates when the Krebs cycle is saturated, indicating the cell has enough energy, thus inhibiting PFK-1 to slow glycolysis." },
+            { type: 'mcq', q: "A genetic deficiency in the enzyme Pyruvate Kinase leads to hemolytic anemia. This is because RBCs rely heavily on glycolysis for ATP. Without Pyruvate Kinase:", options: ["Cells cannot make Ribose", "ATP production drops, causing cell membrane instability", "Lactate builds up excessively", "Glycogen synthesis stops"], answer: 1, explanation: "Pyruvate Kinase is the last step of glycolysis producing ATP. Low ATP in RBCs compromises the ion pumps, leading to cell rupture (hemolysis)." },
+            { type: 'mcq', q: "What is the primary function of the 'Energy Investment Phase' of glycolysis?", options: ["To generate 4 ATP molecules", "To hydrolyze glucose into CO2", "To phosphorylate glucose and split the 6-carbon molecule", "To convert NAD+ to NADH"], answer: 2, explanation: "The first half of glycolysis uses 2 ATP to add phosphate groups and split the 6-carbon fructose into two 3-carbon molecules." },
+            
+            // --- More Identification (Filling the 60 count) ---
+            { type: 'identification', q: "The process of breaking down glycogen into glucose-1-phosphate.", answer: "Glycogenolysis", hint: "Opposite of synthesis." },
+            { type: 'identification', q: "The enzyme that catalyzes the conversion of Glucose-6-phosphate to Fructose-6-phosphate.", answer: "Phosphoglucose Isomerase", hint: "Isomerization step." },
+            { type: 'identification', q: "The 3-carbon end product of glycolysis.", answer: "Pyruvate", hint: "Converted to Acetyl-CoA or Lactate." },
+            { type: 'identification', q: "The cycle that oxidizes Acetyl-CoA to produce NADH and FADH2.", answer: "Krebs Cycle", hint: "Also called Citric Acid Cycle." },
+            { type: 'identification', q: "The process of creating glycogen from glucose molecules.", answer: "Glycogenesis", hint: "Storage mechanism." },
+            { type: 'identification', q: "The specific hexokinase isozyme found in the liver with a high Km.", answer: "Glucokinase", hint: "Hexokinase IV." },
+            { type: 'identification', q: "The hormone that stimulates glycogenolysis and raises blood sugar.", answer: "Glucagon", hint: "Secreted by alpha cells." },
+            { type: 'identification', q: "The hormone that stimulates glycogenesis and lowers blood sugar.", answer: "Insulin", hint: "Secreted by beta cells." },
+            { type: 'identification', q: "The 5-carbon sugar produced in the Pentose Phosphate Pathway used for nucleotide synthesis.", answer: "Ribose", hint: "Ribose-5-phosphate." },
+            { type: 'identification', q: "The enzyme that catalyzes the committed step of glycolysis.", answer: "Phosphofructokinase", hint: "PFK-1." },
+
+            // --- More MCQ ---
+            { type: 'mcq', q: "Why is glycolysis considered an ancient metabolic pathway?", options: ["It requires oxygen", "It occurs in the nucleus", "It does not require oxygen and occurs in the cytosol", "It only occurs in mammals"], answer: 2, explanation: "Glycolysis is universal and anaerobic, suggesting it evolved before the Great Oxygenation Event." },
+            { type: 'mcq', q: "Which of the following is NOT a product of the Krebs Cycle per turn?", options: ["ATP (or GTP)", "NADH", "FADH2", "Acetyl-CoA"], answer: 3, explanation: "Acetyl-CoA is the substrate that enters the cycle, not a product." },
+            { type: 'mcq', q: "What happens to the regulation of glycolysis when cellular ATP levels are very high?", options: ["Glycolysis accelerates", "Glycolysis slows down", "Glycolysis stops completely forever", "Glycolysis switches to the mitochondria"], answer: 1, explanation: "High ATP inhibits PFK-1 and Pyruvate Kinase via feedback inhibition." },
+            { type: 'mcq', q: "In the context of the 'RNA World', what is a Ribozyme?", options: ["A protein enzyme", "An RNA molecule with catalytic activity", "A type of lipid", "A DNA polymerase"], answer: 1, explanation: "Ribozymes are RNA molecules that can catalyze specific biochemical reactions, supporting the RNA World hypothesis." },
+            { type: 'mcq', q: "Which of the following is the primary storage form of energy in animals?", options: ["Glycogen", "Starch", "Cellulose", "Chitin"], answer: 0, explanation: "Animals store glucose as glycogen. Plants use starch. Cellulose is structural." },
+            { type: 'mcq', q: "Where does the Krebs cycle take place within the mitochondria?", options: ["Outer membrane", "Inner membrane", "Mitochondrial matrix", "Intermembrane space"], answer: 2, explanation: "The enzymes of the Krebs cycle are located in the mitochondrial matrix." },
+            { type: 'mcq', q: "What is the net gain of ATP molecules from one molecule of glucose during anaerobic glycolysis?", options: ["2 ATP", "4 ATP", "32 ATP", "0 ATP"], answer: 0, explanation: "Gross is 4, but 2 are invested, leaving a net gain of 2 ATP." },
+            { type: 'mcq', q: "Which molecule is the final electron acceptor in the Electron Transport Chain?", options: ["Carbon Dioxide", "Oxygen", "Glucose", "NADH"], answer: 1, explanation: "Oxygen accepts electrons and protons to form water." },
+            { type: 'mcq', q: "What type of biomolecule are enzymes primarily classified as?", options: ["Carbohydrates", "Lipids", "Proteins", "Nucleic Acids"], answer: 2, explanation: "Most enzymes are proteins, though some are RNA (ribozymes)." },
+            { type: 'mcq', q: "Which bond links amino acids together in a protein chain?", options: ["Ionic bond", "Hydrogen bond", "Peptide bond", "Glycosidic bond"], answer: 2, explanation: "A peptide bond is a covalent bond linking amino acids." },
+
+            // --- Remaining Questions to reach 60 ---
+            { type: 'identification', q: "The theory that life began in a chemical-rich ocean environment.", answer: "Primordial Soup", hint: "Oparin-Haldane." },
+            { type: 'identification', q: "The 1952 experiment simulating early Earth conditions to produce amino acids.", answer: "Miller Urey Experiment", hint: "Spark discharge experiment." },
+            { type: 'identification', q: "The simple, enclosed lipid systems considered precursors to cells.", answer: "Protocells", hint: "Pre-cellular life." },
+            { type: 'identification', q: "The cell structure that controls the movement of substances in and out.", answer: "Cell Membrane", hint: "Phospholipid bilayer." },
+            { type: 'identification', q: "The jelly-like substance filling the cell where organelles reside.", answer: "Cytoplasm", hint: "Cytosol + organelles." },
+            { type: 'identification', q: "The process of linking monomers to form polymers by removing water.", answer: "Dehydration Synthesis", hint: "Condensation reaction." },
+            { type: 'identification', q: "The disaccharide known as table sugar.", answer: "Sucrose", hint: "Glucose + Fructose." },
+            { type: 'identification', q: "The polysaccharide that provides structural strength to plant cell walls.", answer: "Cellulose", hint: "Indigestible by humans." },
+            { type: 'identification', q: "The phase of glycolysis where ATP is consumed.", answer: "Energy Investment Phase", hint: "First 5 steps." },
+            { type: 'identification', q: "The phase of glycolysis where ATP is generated.", answer: "Energy Payoff Phase", hint: "Last 5 steps." },
+            
+            { type: 'mcq', q: "Which enzyme is responsible for the breakdown of glycogen during muscle activity?", options: ["Glycogen Synthase", "Glycogen Phosphorylase", "Hexokinase", "Amylase"], answer: 1, explanation: "Glycogen Phosphorylase removes glucose units from glycogen." },
+            { type: 'mcq', q: "What is the primary role of the liver in maintaining blood glucose during fasting?", options: ["Glycolysis", "Gluconeogenesis and Glycogenolysis", "Lipogenesis", "Protein Synthesis"], answer: 1, explanation: "The liver releases glucose via breakdown of glycogen and synthesis of new glucose." },
+            { type: 'mcq', q: "Which of the following inhibits Hexokinase?", options: ["High Glucose", "Glucose-6-phosphate", "Insulin", "ATP"], answer: 1, explanation: "Product inhibition by G6P prevents the cell from taking in more glucose than it can process." },
+            { type: 'mcq', q: "What is the primary function of the Pentose Phosphate Pathway in red blood cells?", options: ["Energy Production", "Generating NADPH to combat oxidative stress", "Protein Synthesis", "Glycogen Storage"], answer: 1, explanation: "RBCs are exposed to high oxygen tension; they need NADPH to keep glutathione reduced and prevent hemoglobin oxidation." },
+            { type: 'mcq', q: "Which of the following is a non-essential amino acid?", options: ["Lysine", "Leucine", "Alanine", "Tryptophan"], answer: 2, explanation: "Alanine can be synthesized by the body. Lysine, Leucine, and Tryptophan are essential." },
+            { type: 'mcq', q: "What structural level of protein describes the linear sequence of amino acids?", options: ["Primary", "Secondary", "Tertiary", "Quaternary"], answer: 0, explanation: "Primary structure is the sequence." },
+            { type: 'mcq', q: "What happens to a protein when it is denatured?", options: ["It loses its primary structure", "It loses its shape and function", "It becomes a carbohydrate", "It increases in solubility"], answer: 1, explanation: "Denaturation disrupts secondary, tertiary, and quaternary structures." },
+            { type: 'mcq', q: "Which vitamin is a component of Coenzyme A (Acetyl-CoA)?", options: ["Vitamin C", "Vitamin B5 (Pantothenic Acid)", "Vitamin D", "Vitamin K"], answer: 1, explanation: "Pantothenic acid is essential for CoA synthesis." },
+            { type: 'mcq', q: "What is the main function of the smooth endoplasmic reticulum?", options: ["Protein Synthesis", "Lipid Synthesis and Detoxification", "DNA Replication", "Cell Division"], answer: 1, explanation: "Smooth ER lacks ribosomes and is involved in lipid metabolism." },
+            { type: 'mcq', q: "Which organelle contains hydrolytic enzymes to break down waste?", options: ["Mitochondria", "Nucleus", "Lysosome", "Golgi Apparatus"], answer: 2, explanation: "Lysosomes are the 'stomach' of the cell." }
+        ];
+
+        // --- State Management ---
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let flaggedQuestions = new Set();
+        let timerInterval;
+        let seconds = 0;
+
+        // --- DOM Elements ---
+        const startScreen = document.getElementById('start-screen');
+        const examInterface = document.getElementById('exam-interface');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionContainer = document.getElementById('question-container');
+        const progressBar = document.getElementById('progress-bar');
+        const currentQNum = document.getElementById('current-q-num');
+        const timerDisplay = document.getElementById('timer');
+
+        // --- Functions ---
+
+        function startExam() {
+            startScreen.classList.add('hidden');
+            examInterface.classList.remove('hidden');
+            examInterface.classList.add('fade-in');
+            startTimer();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                timerDisplay.textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            // Update Progress
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentQNum.textContent = currentQuestionIndex + 1;
+
+            // Update Flag Icon
+            const flagIcon = document.getElementById('flag-icon');
+            if (flaggedQuestions.has(currentQuestionIndex)) {
+                flagIcon.classList.remove('fa-regular');
+                flagIcon.classList.add('fa-solid', 'text-yellow-400');
+            } else {
+                flagIcon.classList.remove('fa-solid', 'text-yellow-400');
+                flagIcon.classList.add('fa-regular');
+            }
+
+            // Update Badge
+            const badge = document.getElementById('q-type-badge');
+            if (q.type === 'identification') {
+                badge.textContent = 'Identification';
+                badge.className = 'bg-purple-900 text-purple-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide';
+            } else {
+                badge.textContent = 'Multiple Choice';
+                badge.className = 'bg-blue-900 text-blue-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide';
+            }
+
+            // Render Content
+            let html = `
+                <h2 class="text-2xl font-serif font-bold text-white mb-6 leading-relaxed">${q.q}</h2>
+            `;
+
+            if (q.type === 'identification') {
+                html += `
+                    <div class="space-y-4">
+                        <label class="block text-slate-400 text-sm font-semibold mb-2">Type your answer:</label>
+                        <input type="text" 
+                            id="input-answer" 
+                            class="w-full bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-bio-accent focus:ring-1 focus:ring-bio-accent transition"
+                            placeholder="Enter term here..."
+                            value="${userAnswers[currentQuestionIndex] || ''}"
+                            oninput="saveIdentificationAnswer(this.value)"
+                        >
+                        <p class="text-xs text-slate-500 mt-2"><i class="fa-solid fa-lightbulb text-yellow-500 mr-1"></i> Hint: ${q.hint}</p>
+                    </div>
+                `;
+            } else {
+                html += `<div class="space-y-3">`;
+                q.options.forEach((opt, idx) => {
+                    const isSelected = userAnswers[currentQuestionIndex] === idx;
+                    html += `
+                        <div onclick="selectOption(${idx})" 
+                             class="option-card cursor-pointer p-4 rounded-lg border ${isSelected ? 'border-bio-accent bg-sky-900/20' : 'border-slate-700 bg-slate-800/50'} flex items-center group">
+                            <div class="w-8 h-8 rounded-full ${isSelected ? 'bg-bio-accent text-slate-900' : 'bg-slate-700 text-slate-400'} flex items-center justify-center font-bold mr-4 group-hover:bg-slate-600 transition">
+                                ${String.fromCharCode(65 + idx)}
+                            </div>
+                            <span class="text-slate-200 group-hover:text-white">${opt}</span>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            questionContainer.innerHTML = html;
+
+            // Button States
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerHTML = 'Submit Exam <i class="fa-solid fa-check ml-2"></i>';
+                nextBtn.classList.replace('bg-bio-accent', 'bg-bio-success');
+                nextBtn.classList.replace('hover:bg-sky-400', 'hover:bg-emerald-400');
+            } else {
+                nextBtn.innerHTML = 'Next <i class="fa-solid fa-arrow-right ml-2"></i>';
+                nextBtn.classList.replace('bg-bio-success', 'bg-bio-accent');
+                nextBtn.classList.replace('hover:bg-emerald-400', 'hover:bg-sky-400');
+            }
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestionIndex] = index;
+            renderQuestion(); // Re-render to show selection state
+        }
+
+        function saveIdentificationAnswer(value) {
+            userAnswers[currentQuestionIndex] = value.trim();
+        }
+
+        function flagQuestion() {
+            if (flaggedQuestions.has(currentQuestionIndex)) {
+                flaggedQuestions.delete(currentQuestionIndex);
+            } else {
+                flaggedQuestions.add(currentQuestionIndex);
+            }
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finishExam();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function finishExam() {
+            clearInterval(timerInterval);
+            examInterface.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            // Calculate Score
+            let correct = 0;
+            let resultsHtml = '';
+
+            questions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                let isCorrect = false;
+                let displayUserAns = userAns;
+                let displayCorrectAns = q.answer;
+
+                if (q.type === 'mcq') {
+                    isCorrect = userAns === q.answer;
+                    displayUserAns = userAns !== null ? q.options[userAns] : "No Answer";
+                    displayCorrectAns = q.options[q.answer];
+                } else {
+                    // Simple string matching for identification (case insensitive)
+                    if (typeof userAns === 'string') {
+                        isCorrect = userAns.toLowerCase() === q.answer.toLowerCase();
+                    }
+                }
+
+                if (isCorrect) correct++;
+
+                // Add to review list
+                const statusColor = isCorrect ? 'text-green-400' : 'text-red-400';
+                const statusIcon = isCorrect ? 'fa-check' : 'fa-xmark';
+                
+                resultsHtml += `
+                    <div class="border-b border-slate-700 pb-4 mb-4 last:border-0">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-sm text-slate-500">Q${idx + 1} (${q.type})</span>
+                            <i class="fa-solid ${statusIcon} ${statusColor}"></i>
+                        </div>
+                        <p class="text-white font-medium mb-2">${q.q}</p>
+                        <div class="text-sm grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <div class="${isCorrect ? 'text-green-400' : 'text-red-400'}">
+                                <span class="text-slate-500">Your Answer:</span> ${displayUserAns || '-'}
+                            </div>
+                            ${!isCorrect ? `<div class="text-green-400"><span class="text-slate-500">Correct:</span> ${displayCorrectAns}</div>` : ''}
+                        </div>
+                        ${q.explanation ? `<p class="text-xs text-slate-400 mt-2 italic"><i class="fa-solid fa-info-circle mr-1"></i> ${q.explanation}</p>` : ''}
+                    </div>
+                `;
+            });
+
+            const percentage = Math.round((correct / questions.length) * 100);
+            
+            // Animate Score
+            animateValue("score-percentage", 0, percentage, 1500);
+            document.getElementById('score-correct').textContent = `${correct}/${questions.length}`;
+            document.getElementById('score-time').textContent = timerDisplay.textContent;
+            document.getElementById('review-container').innerHTML = resultsHtml;
+        }
+
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start) + "%";
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+    </script>
+</body>
+</html>
